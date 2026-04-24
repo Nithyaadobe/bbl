@@ -1,0 +1,542 @@
+import {
+  readBoolean,
+  readDotsAlignment,
+  readPosition,
+} from '../../scripts/utils/carousel-helpers.js';
+import buildContentCardsSlide from './build-content-cards-slide.js';
+import buildImageSlide from './build-image-slide.js';
+import buildTextSlide from './build-text-slide.js';
+import buildHeroSlide from './build-hero-slide.js';
+import buildArrowsDotsSlide from './build-arrows-dots-slide.js';
+
+/**
+ * Build a slide - determines which variation to use and delegates.
+ * Cell layout: cells[0] = variant (hidden), cells[1] = slideType (select)
+ * slideType values:
+ *  'withImage' | 'withoutImage' | 'heroBannerImageCarousel' | 'textAnimationVariant'
+ */
+function buildSlide(row, index) {
+  const cells = [...row.children];
+
+  // cells[1] is now a select with the slide type value
+  const slideType = cells[1]?.textContent.trim();
+
+  if (slideType === 'heroBannerImageCarousel') {
+    return buildHeroSlide(row, index, cells, 'hero-banner-image-carousel');
+  }
+
+  if (slideType === 'textAnimationVariant') {
+    return buildHeroSlide(row, index, cells, 'text-animation-variant');
+  }
+
+  if (slideType === 'withImage') {
+    return buildImageSlide(row, index, cells);
+  }
+
+  if (slideType === 'contentInsertCarouselCards') {
+    return buildContentCardsSlide(row, index, cells);
+  }
+
+  // Default: withoutImage
+  return buildTextSlide(row, index, cells);
+}
+
+/**
+ * Initialize drag/swipe functionality for the carousel
+ * @param {HTMLElement} block - The carousel block element
+ * @param {Array} slideEls - Array of slide elements
+ * @param {Function} setActive - Function to set active slide
+ * @param {number} dragThreshold - Minimum drag distance to trigger slide change
+ * @param {boolean} enableLooping - Whether to enable infinite looping
+ */
+
+function initializeDragSwipe(
+  block,
+  slideEls,
+  setActive,
+  dragThreshold = 50,
+  enableLooping = false,
+) {
+  let isDragging = false;
+  let startX = 0;
+  let currentX = 0;
+  let hasMoved = false;
+
+  const handleStart = (e) => {
+    if (e.target.closest('a, button')) return;
+    isDragging = true;
+    hasMoved = false;
+    startX = e.type === 'touchstart' ? e.touches[0].pageX : (e.pageX || e.clientX);
+    currentX = startX;
+    block.classList.add('is-dragging');
+  };
+
+  const handleMove = (e) => {
+    if (!isDragging) return;
+    currentX = e.type === 'touchmove' ? e.touches[0].pageX : (e.pageX || e.clientX);
+    if (Math.abs(currentX - startX) > 5) hasMoved = true;
+  };
+
+  const handleEnd = () => {
+    if (!isDragging) return;
+
+    isDragging = false;
+    block.classList.remove('is-dragging');
+
+    const deltaX = currentX - startX;
+
+    if (hasMoved && Math.abs(deltaX) > dragThreshold) {
+      const currentIndex = slideEls.findIndex((slide) => slide.classList.contains('is-active'));
+
+      if (deltaX < -dragThreshold) {
+        let nextIndex;
+        if (enableLooping) {
+          nextIndex = currentIndex < slideEls.length - 1 ? currentIndex + 1 : 0;
+        } else {
+          nextIndex = currentIndex < slideEls.length - 1 ? currentIndex + 1 : currentIndex;
+        }
+        if (nextIndex !== currentIndex) setActive(nextIndex);
+      } else if (deltaX > dragThreshold) {
+        let prevIndex;
+        if (enableLooping) {
+          prevIndex = currentIndex > 0 ? currentIndex - 1 : slideEls.length - 1;
+        } else {
+          prevIndex = currentIndex > 0 ? currentIndex - 1 : currentIndex;
+        }
+        if (prevIndex !== currentIndex) setActive(prevIndex);
+      }
+    }
+
+    // Reset drag state
+    startX = 0;
+    currentX = 0;
+    hasMoved = false;
+  };
+
+  const handleCancel = () => {
+    if (isDragging) {
+      isDragging = false;
+      block.classList.remove('is-dragging');
+      startX = 0;
+      currentX = 0;
+      hasMoved = false;
+    }
+  };
+
+  // Add mouse event listeners for desktop
+  block.addEventListener('mousedown', handleStart);
+  block.addEventListener('mousemove', handleMove);
+  block.addEventListener('mouseup', handleEnd);
+  block.addEventListener('mouseleave', handleCancel);
+
+  // Add touch event listeners for mobile/tablet
+  block.addEventListener('touchstart', handleStart, { passive: true });
+  block.addEventListener('touchmove', handleMove, { passive: true });
+  block.addEventListener('touchend', handleEnd);
+  block.addEventListener('touchcancel', handleCancel);
+}
+
+/**
+ * Initialize auto-scroll functionality for the carousel
+ * @param {HTMLElement} block - The carousel block element
+ * @param {Array} slideEls - Array of slide elements
+ * @param {Function} setActive - Function to set active slide
+ * @param {HTMLElement} prevArrow - Previous arrow button
+ * @param {HTMLElement} nextArrow - Next arrow button
+ * @param {Array} dotButtons - Array of dot button objects
+ * @param {number} delay - Scroll delay in milliseconds
+ * @param {number} itemsPerScroll - Number of items to scroll at once
+ */
+function initializeAutoScroll(
+  block,
+  slideEls,
+  setActive,
+  prevArrow,
+  nextArrow,
+  dotButtons,
+  delay,
+  itemsPerScroll,
+) {
+  let autoScrollInterval;
+
+  const startAutoScroll = () => {
+    if (autoScrollInterval) return;
+    autoScrollInterval = setInterval(() => {
+      const currentIndex = slideEls.findIndex((slide) => slide.classList.contains('is-active'));
+      let nextIdx = currentIndex + itemsPerScroll;
+      if (nextIdx >= slideEls.length) nextIdx = 0;
+      setActive(nextIdx);
+    }, delay);
+  };
+
+  const stopAutoScroll = () => {
+    if (autoScrollInterval) {
+      clearInterval(autoScrollInterval);
+      autoScrollInterval = null;
+    }
+  };
+
+  // Start auto-scroll immediately
+  startAutoScroll();
+
+  // Pause auto-scroll on hover
+  block.addEventListener('mouseenter', stopAutoScroll);
+  block.addEventListener('mouseleave', startAutoScroll);
+
+  // Pause auto-scroll when user interacts with navigation
+  const pauseAutoScrollOnInteraction = () => {
+    stopAutoScroll();
+    // Resume after a delay (2x the scroll delay)
+    setTimeout(startAutoScroll, delay * 2);
+  };
+
+  prevArrow.addEventListener('click', pauseAutoScrollOnInteraction);
+  nextArrow.addEventListener('click', pauseAutoScrollOnInteraction);
+  dotButtons.forEach(({ button }) => {
+    button.addEventListener('click', pauseAutoScrollOnInteraction);
+  });
+
+  // Clean up interval when block is removed from DOM
+  const observer = new MutationObserver((mutations) => {
+    mutations.forEach((mutation) => {
+      mutation.removedNodes.forEach((node) => {
+        if (node === block || node.contains(block)) {
+          stopAutoScroll();
+          observer.disconnect();
+        }
+      });
+    });
+  });
+
+  if (block.parentNode) {
+    observer.observe(block.parentNode, { childList: true });
+  }
+}
+
+export default function decorate(block) {
+  const rows = [...block.children];
+  const hasAuthoringAttrs = rows.some((row) => [...row.attributes]
+    .some(({ name }) => name.startsWith('data-aue-')));
+  const isAuthoring = hasAuthoringAttrs && window.self !== window.top;
+
+  // Read configuration values from block rows
+  const dotsAlignment = readDotsAlignment(rows[0]);
+  const dotsPosition = readPosition(rows[1]);
+  const autoScroll = readBoolean(rows[2]);
+  const scrollTimeDelay = rows[3]?.textContent.trim() || '';
+  const showLinks = readBoolean(rows[4]);
+  const seeMoreLink = showLinks ? rows[5]?.querySelector('a') : null;
+
+  // Slides start at row 6, variant is in each slide's first cell
+  const nextIndex = 6;
+  const firstSlide = rows[nextIndex];
+  const variant = firstSlide?.children[0]?.textContent.trim() || '';
+
+  const showDots = variant === 'showDots';
+  const showArrows = variant === 'showArrowsDots';
+
+  const slides = rows.slice(nextIndex);
+  block.classList.add('content');
+
+  if (showDots) {
+    block.classList.add(`dots-${dotsAlignment}-${dotsPosition}`);
+  } else if (showArrows) {
+    block.classList.add('dots-center-outside-container');
+  } else {
+    block.classList.add('no-dots');
+  }
+
+  if (showArrows) {
+    block.classList.add('show-arrows-dots');
+  }
+
+  if (autoScroll) {
+    block.classList.add('auto-scroll');
+    if (scrollTimeDelay) block.dataset.scrollDelay = scrollTimeDelay;
+  }
+
+  block.setAttribute('role', 'region');
+  block.setAttribute('aria-roledescription', 'carousel');
+
+  const slideEls = slides.map((row, index) => (showArrows
+    ? buildArrowsDotsSlide(row, index)
+    : buildSlide(row, index)));
+
+  const slidesWithImage = slideEls.filter((s) => s.classList.contains('with-image')).length;
+  const slidesWithoutImage = slideEls.filter((s) => s.classList.contains('without-image')).length;
+  const slidesHeroBanner = slideEls.filter((s) => s.classList.contains('hero-banner-image-carousel')).length;
+  const slidesTextAnimation = slideEls.filter((s) => s.classList.contains('text-animation-variant')).length;
+  const slidesCircularImage = slideEls.filter((s) => s.classList.contains('with-circular-image')).length;
+  const slidesDefaultImage = slideEls.filter((s) => s.classList.contains('with-default-image')).length;
+  const slidesContentCards = slideEls.filter((s) => s.classList.contains('content-cards')).length;
+  const allHeroBanner = (slidesHeroBanner > 0 || slidesTextAnimation > 0)
+    && slidesWithImage === 0
+    && slidesWithoutImage === 0;
+  const shouldCloneHeroSlide = allHeroBanner && slideEls.length > 1 && !isAuthoring;
+
+  if (
+    slidesWithImage > 0
+    && slidesWithoutImage === 0
+    && slidesHeroBanner === 0
+    && slidesTextAnimation === 0
+  ) {
+    block.classList.add('all-with-image');
+  } else if (
+    slidesWithoutImage > 0
+    && slidesWithImage === 0
+    && slidesHeroBanner === 0
+    && slidesTextAnimation === 0
+  ) {
+    block.classList.add('all-without-image');
+  } else if (
+    slidesHeroBanner > 0
+    && slidesWithImage === 0
+    && slidesWithoutImage === 0
+    && slidesTextAnimation === 0
+  ) {
+    block.classList.add('all-hero-banner-image-carousel');
+  } else if (
+    slidesTextAnimation > 0
+    && slidesWithImage === 0
+    && slidesWithoutImage === 0
+    && slidesHeroBanner === 0
+  ) {
+    block.classList.add('all-text-animation-variant');
+  } else if (
+    slidesContentCards > 0
+    && slidesWithImage === 0
+    && slidesWithoutImage === 0
+    && slidesHeroBanner === 0
+    && slidesTextAnimation === 0
+  ) {
+    block.classList.add('all-content-cards');
+  } else {
+    block.classList.add('mixed-image-slides');
+  }
+  const dots = document.createElement('ul');
+  dots.className = 'slick-dots';
+  dots.setAttribute('role', 'tablist');
+
+  // Create arrows
+  const prevArrow = document.createElement('button');
+  prevArrow.className = 'carousel-arrow carousel-arrow-prev';
+  prevArrow.setAttribute('aria-label', 'Previous slide');
+  prevArrow.type = 'button';
+
+  const nextArrow = document.createElement('button');
+  nextArrow.className = 'carousel-arrow carousel-arrow-next';
+  nextArrow.setAttribute('aria-label', 'Next slide');
+  nextArrow.type = 'button';
+
+  let dotButtons;
+
+  const zoomTimers = new Map();
+
+  // Determine if we have circular or default image slides (needed for circular navigation)
+  const circularOrDefaultImage = slidesCircularImage > 0 || slidesDefaultImage > 0;
+
+  function triggerBgZoom(slideEl) {
+    const bg = slideEl.querySelector('.carousel-bg');
+    if (!bg) return;
+
+    if (zoomTimers.has(slideEl)) {
+      clearTimeout(zoomTimers.get(slideEl));
+    }
+
+    bg.classList.remove('bg-zoom-enter');
+    // eslint-disable-next-line no-unused-expressions
+    bg.offsetWidth;
+    bg.classList.add('bg-zoom-enter');
+
+    const timer = setTimeout(() => {
+      bg.classList.remove('bg-zoom-enter');
+      zoomTimers.delete(slideEl);
+    }, 800);
+    zoomTimers.set(slideEl, timer);
+  }
+
+  let isFirstLoad = true;
+
+  function setActive(index) {
+    const prevIndex = slideEls.findIndex((slide) => slide.classList.contains('is-active'));
+
+    const isHeroVariant = block.classList.contains('all-hero-banner-image-carousel')
+      || block.classList.contains('all-text-animation-variant');
+
+    const canUseCloneLoop = shouldCloneHeroSlide && allHeroBanner;
+
+    const allWithoutImageTrack = slidesWithoutImage > 0
+      && slidesWithImage === 0
+      && slidesHeroBanner === 0
+      && slidesTextAnimation === 0;
+
+    const isLoopingForward = index === 0 && prevIndex === slideEls.length - 1;
+
+    slideEls.forEach((slide, i) => {
+      const active = i === index;
+      const wasActive = slide.classList.contains('is-active');
+      if (isHeroVariant && !wasActive && active && !isFirstLoad) {
+        if (!isLoopingForward) {
+          triggerBgZoom(slide);
+          slide.classList.add('is-entering');
+          setTimeout(() => slide.classList.remove('is-entering'), 600);
+        }
+      }
+
+      slide.classList.toggle('is-active', active);
+      slide.classList.toggle('is-current', active);
+      slide.setAttribute('aria-hidden', active ? 'false' : 'true');
+    });
+    dotButtons.forEach(({ li, button }, i) => {
+      const active = i === index;
+      li.classList.toggle('is-active', active);
+      button.setAttribute('aria-selected', active ? 'true' : 'false');
+      button.tabIndex = active ? 0 : -1;
+    });
+
+    // Disable arrow buttons only when not in circular navigation mode
+    if (showArrows && circularOrDefaultImage) {
+      // Keep arrows enabled for circular navigation
+      prevArrow.disabled = false;
+      nextArrow.disabled = false;
+    } else {
+      prevArrow.disabled = index === 0;
+      nextArrow.disabled = index === slideEls.length - 1;
+    }
+
+    if (allHeroBanner || allWithoutImageTrack) {
+      const trackWrapper = block.querySelector('.carousel-track-wrapper');
+      if (trackWrapper) {
+        const slideWidth = block.offsetWidth;
+
+        if (isLoopingForward && canUseCloneLoop) {
+          if (isHeroVariant && !isFirstLoad) {
+            const cloneSlide = trackWrapper.lastElementChild;
+            triggerBgZoom(cloneSlide);
+            cloneSlide.classList.add('is-entering');
+            setTimeout(() => cloneSlide.classList.remove('is-entering'), 600);
+          }
+
+          trackWrapper.style.transform = `translate3d(${-slideEls.length * slideWidth}px, 0px, 0px)`;
+          setTimeout(() => {
+            trackWrapper.style.transition = 'none';
+            trackWrapper.style.transform = 'translate3d(0px, 0px, 0px)';
+            trackWrapper.getBoundingClientRect();
+            trackWrapper.style.transition = '';
+          }, 700);
+        } else {
+          trackWrapper.style.transform = `translate3d(${-index * slideWidth}px, 0px, 0px)`;
+        }
+      }
+    }
+  }
+
+  prevArrow.addEventListener('click', () => {
+    const currentIndex = slideEls.findIndex((slide) => slide.classList.contains('is-active'));
+    if (showArrows && circularOrDefaultImage) {
+      // Enable circular navigation for showArrowsDots variant
+      const prevIndex = currentIndex > 0 ? currentIndex - 1 : slideEls.length - 1;
+      setActive(prevIndex);
+    } else if (currentIndex > 0) {
+      setActive(currentIndex - 1);
+    }
+  });
+
+  nextArrow.addEventListener('click', () => {
+    const currentIndex = slideEls.findIndex((slide) => slide.classList.contains('is-active'));
+    if (showArrows && circularOrDefaultImage) {
+      // Enable circular navigation for showArrowsDots variant
+      const nextSlideIndex = currentIndex < slideEls.length - 1 ? currentIndex + 1 : 0;
+      setActive(nextSlideIndex);
+    } else if (currentIndex < slideEls.length - 1) {
+      setActive(currentIndex + 1);
+    }
+  });
+  dotButtons = slideEls.map((slide, index) => {
+    const li = document.createElement('li');
+    li.setAttribute('role', 'presentation');
+    const button = document.createElement('button');
+    button.type = 'button';
+    button.setAttribute('role', 'tab');
+    button.setAttribute('aria-label', `Slide ${index + 1}`);
+    button.addEventListener('click', () => setActive(index));
+    li.append(button);
+    dots.append(li);
+    return { li, button };
+  });
+
+  const allWithoutImage = slidesWithoutImage > 0
+    && slidesWithImage === 0
+    && slidesHeroBanner === 0
+    && slidesTextAnimation === 0;
+
+  if (allHeroBanner) {
+    const trackWrapper = document.createElement('div');
+    trackWrapper.className = 'carousel-track-wrapper';
+    if (shouldCloneHeroSlide) {
+      const cloneFirst = slideEls[0].cloneNode(true);
+      cloneFirst.setAttribute('aria-hidden', 'true');
+      trackWrapper.replaceChildren(...slideEls, cloneFirst);
+    } else {
+      trackWrapper.replaceChildren(...slideEls);
+    }
+    block.replaceChildren(trackWrapper);
+  } else if (allWithoutImage) {
+    // Without-image variant uses track wrapper for sliding, but NO clone (looping is disabled)
+    const trackWrapper = document.createElement('div');
+    trackWrapper.className = 'carousel-track-wrapper';
+    trackWrapper.replaceChildren(...slideEls);
+    block.replaceChildren(trackWrapper);
+  } else if (circularOrDefaultImage) {
+    const trackWrapper = document.createElement('div');
+    trackWrapper.className = 'carousel-track-wrapper';
+    trackWrapper.replaceChildren(...slideEls);
+    block.replaceChildren(trackWrapper);
+  } else {
+    block.replaceChildren(...slideEls);
+  }
+
+  if (showDots) {
+    block.append(dots);
+  } else if (slidesContentCards > 0) {
+    block.append(dots);
+  } else if (showArrows) {
+    if (circularOrDefaultImage) {
+      const trackWrapper = block.querySelector('.carousel-track-wrapper');
+      block.replaceChildren(prevArrow, trackWrapper, nextArrow, dots);
+    } else {
+      block.append(dots, prevArrow, nextArrow);
+    }
+  }
+
+  if (seeMoreLink) {
+    const moreWrap = document.createElement('div');
+    moreWrap.className = 'carousel-dotted-more';
+    seeMoreLink.classList.add('icon-arrow-left');
+    moreWrap.append(seeMoreLink);
+    block.append(moreWrap);
+  }
+
+  if (slideEls.length) {
+    setActive(0);
+  }
+
+  requestAnimationFrame(() => {
+    isFirstLoad = false;
+  });
+
+  if (autoScroll && scrollTimeDelay) {
+    const delay = parseInt(scrollTimeDelay, 10);
+    initializeAutoScroll(block, slideEls, setActive, prevArrow, nextArrow, dotButtons, delay, 1);
+  }
+
+  // Initialize drag/swipe functionality
+  // Enable looping only if slides have images (like Grow Club section)
+  // Disable looping for text-only slides (like News and Activities section)
+  const enableLooping = slidesWithImage > 0
+    || slidesHeroBanner > 0
+    || slidesTextAnimation > 0
+    || slidesCircularImage > 0
+    || slidesDefaultImage > 0;
+  initializeDragSwipe(block, slideEls, setActive, 50, enableLooping);
+}

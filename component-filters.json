@@ -1,0 +1,330 @@
+[
+  {
+    "id": "main",
+    "components": [
+      "section",
+      "header-section",
+      "tab-section"
+    ]
+  },
+  {
+    "id": "section",
+    "components": [
+      "text",
+      "image",
+      "button",
+      "title",
+      "hero",
+      "cards",
+      "cards-product",
+      "columns",
+      "fragment",
+      "header",
+      "megamenu",
+      "carousel",
+      "story-card",
+      "warning-card",
+      "menu-cards",
+      "carousel-dotted",
+      "menu-banner",
+      "cross-banner",
+      "form",
+      "embed-adaptive-form",
+      "content-insert-cards",
+      "menu-card-actions",
+      "download-file",
+      "teaser-with-bg-image",
+      "sub-nav",
+      "search-page",
+      "currency-converter",
+      "popup-modal-card-offer",
+      "currency-converter-expanded",
+      "table",
+      "locate-us",
+      "rate-card",
+      "accordion-block",
+      "social-icons",
+      "card-list",
+      "privacy-modal",
+      "external-redirect-popup"
+    ]
+  },
+  {
+    "id": "card-list",
+    "components": [
+      "card-list-item"
+    ]
+  },
+  {
+    "id": "cards-product",
+    "components": [
+      "product-card"
+    ]
+  },
+  {
+    "id": "cards",
+    "components": [
+      "card"
+    ]
+  },
+  {
+    "id": "showDots",
+    "components": [
+      "carousel-dotted-slide"
+    ]
+  },
+  {
+    "id": "showArrowsDots",
+    "components": [
+      "carousel-dotted-slide-arrows"
+    ]
+  },
+  {
+    "id": "carousel",
+    "components": [
+      "carousel-card"
+    ]
+  },
+  {
+    "id": "columns",
+    "components": [
+      "column"
+    ]
+  },
+  {
+    "id": "column",
+    "components": [
+      "text",
+      "image",
+      "button",
+      "title"
+    ]
+  },
+  {
+    "id": "content-insert-cards",
+    "components": [
+      "content-insert-card"
+    ]
+  },
+  {
+    "id": "form",
+    "components": [
+      "captcha",
+      "checkbox",
+      "checkbox-group",
+      "date-input",
+      "drop-down",
+      "email",
+      "file-input",
+      "form-accordion",
+      "form-button",
+      "form-fragment",
+      "form-image",
+      "form-modal",
+      "form-reset-button",
+      "form-submit-button",
+      "number-input",
+      "panel",
+      "password",
+      "plain-text",
+      "radio-group",
+      "rating",
+      "telephone-input",
+      "text-input",
+      "tnc",
+      "wizard",
+      "range"
+    ]
+  },
+  {
+    "id": "header-section",
+    "components": [
+      "top-nav",
+      "brand-logo",
+      "main-nav-item",
+      "login",
+      "location",
+      "search"
+    ]
+  },
+  {
+    "id": "hero",
+    "components": [
+      "hero-item"
+    ],
+    "maxItems": 8
+  },
+  {
+    "id": "login",
+    "components": [
+      "login-panel-section"
+    ]
+  },
+  {
+    "id": "main-nav-item",
+    "components": [
+      "megamenu-column",
+      "quick-nav-item"
+    ]
+  },
+  {
+    "id": "megamenu",
+    "components": [
+      "nav-item"
+    ]
+  },
+  {
+    "id": "nav-item",
+    "components": [
+      "menu-item"
+    ]
+  },
+  {
+    "id": "menu-banner",
+    "components": [
+      "menu-banner-card"
+    ],
+    "maxItems": 4
+  },
+  {
+    "id": "menu-card-actions",
+    "components": [
+      "menu-card-item"
+    ]
+  },
+  {
+    "id": "menu-cards",
+    "components": [
+      "menu-card"
+    ],
+    "maxItems": 6
+  },
+  {
+    "id": "rate-card",
+    "components": [
+      "rate-card-item"
+    ]
+  },
+  {
+    "id": "social-icons",
+    "components": [
+      "social-icon"
+    ],
+    "maxItems": 3
+  },
+  {
+    "id": "story-card",
+    "components": [
+      "button"
+    ]
+  },
+  {
+    "id": "table",
+    "rte": {
+      "toolbar": {
+        "format": [
+          "bold",
+          "italic",
+          "underline",
+          "strike"
+        ],
+        "alignment": [
+          "left",
+          "center",
+          "right",
+          "justify"
+        ],
+        "direction": [
+          "rtl",
+          "ltr"
+        ],
+        "indentation": [
+          "indent",
+          "outdent"
+        ],
+        "blocks": [
+          "paragraph",
+          "h1",
+          "h2",
+          "h3",
+          "h4",
+          "h5",
+          "h6",
+          "code_block"
+        ],
+        "list": [
+          "bullet_list",
+          "ordered_list"
+        ],
+        "insert": [
+          "link",
+          "unlink",
+          "image",
+          "table",
+          "special_characters"
+        ],
+        "sr_script": [
+          "superscript",
+          "subscript"
+        ],
+        "editor": [
+          "removeformat",
+          "paste_text"
+        ],
+        "sections": [
+          "format",
+          "alignment",
+          "direction",
+          "indentation",
+          "blocks",
+          "list",
+          "insert",
+          "sr_script",
+          "editor"
+        ]
+      }
+    },
+    "components": [
+      "nested-table"
+    ]
+  },
+  {
+    "id": "tab-section",
+    "components": [
+      "text",
+      "image",
+      "button",
+      "title",
+      "hero",
+      "cards",
+      "cards-product",
+      "columns",
+      "fragment",
+      "megamenu",
+      "carousel",
+      "story-card",
+      "warning-card",
+      "menu-cards",
+      "carousel-dotted",
+      "cross-banner",
+      "form",
+      "embed-adaptive-form",
+      "brand-logo",
+      "location",
+      "login",
+      "main-nav-item"
+    ]
+  },
+  {
+    "id": "teaser-with-bg-image",
+    "components": [
+      "teaser-with-bg-image-card"
+    ]
+  },
+  {
+    "id": "top-nav",
+    "components": [
+      "top-nav-link"
+    ]
+  }
+]

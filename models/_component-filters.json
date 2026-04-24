@@ -1,0 +1,16 @@
+[
+  {
+    "id": "main",
+    "components": [
+      "section",
+      "header-section",
+      "tab-section"
+    ]
+  },
+  {
+    "...": "./_section.json#/filters"
+  },
+  {
+    "...": "../blocks/*/_*.json#/filters"
+  }
+]

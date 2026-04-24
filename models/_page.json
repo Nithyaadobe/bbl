@@ -1,0 +1,71 @@
+{
+  "models": [
+    {
+      "id": "page-metadata",
+      "fields": [
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:title",
+          "label": "Title"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "jcr:description",
+          "label": "Description"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "keywords",
+          "multi": true,
+          "label": "Keywords"
+        },
+        {
+          "component": "select",
+          "valueType": "string",
+          "name": "pageVariant",
+          "label": "Page Variant",
+          "options": [
+            {
+              "name": "Default",
+              "value": ""
+            },
+            {
+              "name": "Private",
+              "value": "private"
+            },
+            {
+              "name": "Wealth",
+              "value": "wealth"
+            },
+            {
+              "name": "Bangkok Bankm Card",
+              "value": "bangkok-bankm-card"
+            }
+          ]
+        },
+        {
+          "component": "boolean",
+          "label": "Enable Sub Navigation",
+          "name": "isSubNav",
+          "valueType": "boolean"
+        },
+        {
+          "component": "text",
+          "valueType": "string",
+          "name": "short-title",
+          "label": "Short Page Title"
+        },
+        {
+          "component": "boolean",
+          "name": "breadcrumb",
+          "value": "",
+          "label": "Breadcrumb",
+          "valueType": "boolean"
+        }
+      ]
+    }
+  ]
+}

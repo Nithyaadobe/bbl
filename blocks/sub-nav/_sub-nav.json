@@ -1,0 +1,80 @@
+{
+	"definitions": [
+		{
+			"title": "Sub Nav",
+			"id": "sub-nav",
+			"plugins": {
+				"xwalk": {
+					"page": {
+						"resourceType": "core/franklin/components/block/v1/block",
+						"template": {
+							"name": "Sub Nav",
+							"model": "sub-nav"
+						}
+					}
+				}
+			}
+		}
+	],
+	"models": [
+		{
+			"id": "sub-nav",
+			"fields": [
+				{
+					"component": "select",
+					"name": "classes",
+					"value": "subnav-dropdown",
+					"label": "Subnav Type",
+					"description": "Select the type of subnav to display",
+					"options": [
+						{
+							"name": "Subnav with dropdown",
+							"value": "subnav-dropdown"
+						},
+                        {
+							"name": "Subnav without dropdown",
+							"value": "subnav-without-dropdown"
+						},
+						{
+							"name": "Subnav with tab for locate us page",
+							"value": "subnav-tab"
+						}
+					]
+				},
+				{
+					"component": "text",
+					"name": "tab-name-1",
+					"label": "Tab Name 1",
+					"description": "Enter the name of the tab 1",
+					"valueType": "string",
+					"required": true,
+					"condition": {
+						"===": [
+							{
+								"var": "classes"
+							},
+							"subnav-tab"
+						]
+					}
+				},
+				{
+					"component": "text",
+					"name": "tab-name-2",
+					"label": "Tab Name 2",
+					"description": "Enter the name of the tab 2",
+					"valueType": "string",
+					"required": true,
+					"condition": {
+						"===": [
+							{
+								"var": "classes"
+							},
+							"subnav-tab"
+						]
+					}
+				}
+			]
+		}
+	],
+	"filters": []
+}
